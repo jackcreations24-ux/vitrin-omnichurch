@@ -27,6 +27,39 @@ if (isDevEnv && typeof window !== 'undefined') {
   });
 }
 
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  try {
+    const cleanPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    const params = new URLSearchParams(window.location.search);
+    const page = (params.get('page') || params.get('sec') || '').toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    const isLegalRoute =
+      cleanPath === '/privacy-policy' ||
+      cleanPath === '/policy-privacy' ||
+      cleanPath === '/privacy' ||
+      cleanPath === '/terms-of-service' ||
+      cleanPath === '/terms' ||
+      cleanPath === '/tos' ||
+      page === 'privacy' ||
+      page === 'privacy-policy' ||
+      page === 'terms' ||
+      page === 'terms-of-service' ||
+      hash === '#privacy-policy' ||
+      hash === '#privacy' ||
+      hash === '#terms-of-service' ||
+      hash === '#terms';
+
+    if (isLegalRoute) {
+      document.documentElement.style.backgroundColor = '#ffffff';
+      document.documentElement.style.color = '#000000';
+      document.body.style.backgroundColor = '#ffffff';
+      document.body.style.color = '#000000';
+    }
+  } catch {
+    // ignore
+  }
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>

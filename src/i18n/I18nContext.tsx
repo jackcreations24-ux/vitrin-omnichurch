@@ -77,13 +77,29 @@ export const detectBrowserLanguage = (): SupportedLang => {
   return 'ht';
 };
 
+export const getLanguageFromQuery = (): SupportedLang | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const q = new URLSearchParams(window.location.search).get('lang')?.toLowerCase().trim();
+    if (q && SUPPORTED_LANGS.includes(q as SupportedLang)) {
+      return q as SupportedLang;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+};
+
 /**
  * Resolve initial language:
- * 1. Prioritize explicitly saved user preference in localStorage
- * 2. Fall back to automatic browser language detection
- * 3. Default to 'ht' (Kreyòl Ayisyen)
+ * 1. Prioritize explicit URL ?lang= query parameter
+ * 2. Check saved user preference in localStorage
+ * 3. Fall back to automatic browser/device language detection
+ * 4. Default to 'ht' (Kreyòl Ayisyen)
  */
 export const getInitialLanguage = (): SupportedLang => {
+  const fromQuery = getLanguageFromQuery();
+  if (fromQuery) return fromQuery;
   const stored = getStoredLanguage();
   if (stored) return stored;
   return detectBrowserLanguage();

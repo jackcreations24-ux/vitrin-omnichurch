@@ -1,23 +1,17 @@
 import React, { useState } from 'react';
 import {
   X,
-  Shield,
-  FileText,
   Cookie,
   ShieldCheck,
   ExternalLink,
-  Mail,
   CheckCircle2,
   Lock,
-  Eye,
   Server,
   Scale,
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
-import { DEV_INFO } from '../data/defaultData';
-import { DeveloperEngineLegalConfig, EngineLang } from '../types';
-import { StructuredLegalContent, LegalDocType } from './LegalDocumentPage';
-import { BUILTIN_PRIVACY_DOCS, BUILTIN_TERMS_DOCS } from '../data/developerEngineDefaults';
+import { DeveloperEngineLegalConfig } from '../types';
+import { LegalDocType } from './LegalDocumentPage';
 
 export type PolicyTab = 'privacy' | 'terms' | 'cookies' | 'security';
 
@@ -32,42 +26,28 @@ interface PoliciesModalProps {
 export const PoliciesModal: React.FC<PoliciesModalProps> = ({
   isOpen,
   onClose,
-  initialTab = 'privacy',
-  legalConfig,
+  initialTab = 'cookies',
   onNavigateLegalPage,
 }) => {
   const { lang, setLang } = useI18n();
-  const [activeTab, setActiveTab] = useState<PolicyTab>(initialTab);
+  const normalizedInitial: 'cookies' | 'security' =
+    initialTab === 'security' ? 'security' : 'cookies';
+  const [activeTab, setActiveTab] = useState<'cookies' | 'security'>(normalizedInitial);
 
   React.useEffect(() => {
+    if (initialTab === 'privacy' || initialTab === 'terms') {
+      if (isOpen && onNavigateLegalPage) {
+        onClose();
+        onNavigateLegalPage(initialTab);
+      }
+      return;
+    }
     setActiveTab(initialTab);
-  }, [initialTab]);
+  }, [initialTab, isOpen, onClose, onNavigateLegalPage]);
 
   if (!isOpen) return null;
 
-  const activeLang: EngineLang = (['ht', 'fr', 'en', 'es'].includes(lang) ? lang : 'ht') as EngineLang;
-
-  const tabs: { id: PolicyTab; label: Record<string, string>; icon: React.ReactNode }[] = [
-    {
-      id: 'privacy',
-      label: {
-        ht: 'Politik Konfidansyalite',
-        fr: 'Politique de Confidentialité',
-        en: 'Privacy Policy',
-        es: 'Política de Privacidad',
-      },
-      icon: <Shield className="w-4 h-4" />,
-    },
-    {
-      id: 'terms',
-      label: {
-        ht: 'Kondisyon Itilizasyon',
-        fr: "Conditions d'Utilisation",
-        en: 'Terms of Service',
-        es: 'Términos de Servicio',
-      },
-      icon: <FileText className="w-4 h-4" />,
-    },
+  const tabs: { id: 'cookies' | 'security'; label: Record<string, string>; icon: React.ReactNode }[] = [
     {
       id: 'cookies',
       label: {
@@ -107,12 +87,12 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                 <span>
                   {lang === 'ht'
-                    ? 'Regleman Ofisyèl & Transparans Sit la'
+                    ? 'Bonbon & Transparans Sit la'
                     : lang === 'fr'
-                    ? 'Politiques Officielles & Transparence'
+                    ? 'Cookies & Transparence'
                     : lang === 'es'
-                    ? 'Políticas Oficiales y Transparencia'
-                    : 'Official Site Policies & Transparency'}
+                    ? 'Cookies y Transparencia'
+                    : 'Cookies & Site Transparency'}
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   <CheckCircle2 className="w-3 h-3" />
@@ -121,14 +101,13 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
               </h2>
               <p className="text-xs text-blue-200/60">
                 {lang === 'ht'
-                  ? 'Konfòm ak règleman Google AdSense, Google Identity & Pwoteksyon Done'
-                  : 'Compliant with Google AdSense, Google Identity & Data Protection Standards'}
+                  ? 'Konfòm ak règleman Google AdSense & Pwoteksyon Done'
+                  : 'Compliant with Google AdSense & Data Protection Standards'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Language Quick-Switch inside modal */}
             <div className="hidden sm:flex items-center bg-black/40 rounded-xl border border-white/10 p-0.5 text-xs">
               {(['ht', 'fr', 'en', 'es'] as const).map((code) => (
                 <button
@@ -177,87 +156,37 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
               </button>
             );
           })}
+
+          {onNavigateLegalPage && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onNavigateLegalPage('privacy');
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-blue-200/70 hover:text-white hover:bg-white/5 transition cursor-pointer"
+              >
+                <span>{lang === 'ht' ? 'Politik Konfidansyalite' : 'Privacy Policy'}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onNavigateLegalPage('terms');
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-blue-200/70 hover:text-white hover:bg-white/5 transition cursor-pointer"
+              >
+                <span>{lang === 'ht' ? 'Kondisyon Itilizasyon' : 'Terms of Service'}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+            </>
+          )}
         </div>
 
         {/* Policy Content Scroll Area */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-8 space-y-6 text-left text-xs sm:text-sm text-blue-100/90 leading-relaxed">
-          {/* ========================================================================= */}
-          {/* TAB 1: PRIVACY POLICY (SYNCED FROM FIRESTORE DEVELOPER ENGINE) */}
-          {/* ========================================================================= */}
-          {activeTab === 'privacy' && (() => {
-            const builtIn = BUILTIN_PRIVACY_DOCS[activeLang];
-            const custom = legalConfig?.customPrivacy?.[activeLang];
-            const title = custom?.title?.trim() || builtIn.title;
-            const date = custom?.lastUpdatedDate?.trim() || builtIn.lastUpdatedDate;
-            const content = custom?.content?.trim() || builtIn.content;
-            return (
-              <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-blue-950/40 border border-blue-500/30 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-white">{title}</h3>
-                    <p className="text-[11px] text-blue-200/70">
-                      {date} • https://omnichurch.download/privacy-policy
-                    </p>
-                  </div>
-                  {onNavigateLegalPage && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onNavigateLegalPage('privacy');
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-[#087cff]/25 hover:bg-[#087cff]/40 border border-[#35c9ff]/40 text-[#35c9ff] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>/privacy-policy</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-                <StructuredLegalContent content={content} />
-              </div>
-            );
-          })()}
-
-          {/* ========================================================================= */}
-          {/* TAB 2: TERMS OF SERVICE (SYNCED FROM FIRESTORE DEVELOPER ENGINE) */}
-          {/* ========================================================================= */}
-          {activeTab === 'terms' && (() => {
-            const builtIn = BUILTIN_TERMS_DOCS[activeLang];
-            const custom = legalConfig?.customTerms?.[activeLang];
-            const title = custom?.title?.trim() || builtIn.title;
-            const date = custom?.lastUpdatedDate?.trim() || builtIn.lastUpdatedDate;
-            const content = custom?.content?.trim() || builtIn.content;
-            return (
-              <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-white">{title}</h3>
-                    <p className="text-[11px] text-blue-200/70">
-                      {date} • https://omnichurch.download/terms-of-service
-                    </p>
-                  </div>
-                  {onNavigateLegalPage && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onNavigateLegalPage('terms');
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-[#087cff]/25 hover:bg-[#087cff]/40 border border-[#35c9ff]/40 text-[#35c9ff] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>/terms-of-service</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-                <StructuredLegalContent content={content} />
-              </div>
-            );
-          })()}
-
-          {/* ========================================================================= */}
-          {/* TAB 3: COOKIES & GOOGLE ADSENSE TRANSPARENCY */}
-          {/* ========================================================================= */}
           {activeTab === 'cookies' && (
             <div className="space-y-6">
               <div className="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/30 flex items-start gap-3">
@@ -319,11 +248,6 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
                   <span className="w-2 h-2 rounded-full bg-amber-400" />
                   {lang === 'ht' ? '3. Kijan Pou Dezaktive Bonbon Piblisite yo (Opt-Out)?' : '3. How to Opt-Out of Personalized Ads?'}
                 </h4>
-                <p>
-                  {lang === 'ht'
-                    ? 'Ou gen kontwòl total. Si w pa vle resevwa piblisite pèsonalize de Google, ou ka vizite lyen sa yo :'
-                    : 'You maintain full control. If you prefer not to see personalized advertising, consult these official resources:'}
-                </p>
                 <div className="flex flex-wrap gap-3 pt-1">
                   <a
                     href="https://www.google.com/settings/ads"
@@ -349,9 +273,6 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
             </div>
           )}
 
-          {/* ========================================================================= */}
-          {/* TAB 4: DATA SAFETY & CHURCH TRANSPARENCY */}
-          {/* ========================================================================= */}
           {activeTab === 'security' && (
             <div className="space-y-6">
               <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 flex items-start gap-3">
@@ -395,18 +316,6 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
                   </p>
                 </div>
               </div>
-
-              <section className="space-y-2">
-                <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  {lang === 'ht' ? 'Konfòmite ak Estanda Entènasyonal yo' : 'International Privacy Compliance'}
-                </h4>
-                <p>
-                  {lang === 'ht'
-                    ? 'Aplikasyon an ak sit la fèt pou respekte pi wo egzijans pwoteksyon done pèsonèl yo, tankou RGPD (GDPR) an Ewòp ak estanda CCPA Ozetazini, pou asire ke chak moun konnen egzakteman sa ki fèt ak enfòmasyon li.'
-                    : 'OmniChurch respects international data privacy benchmarks, adhering to GDPR principles and CCPA transparency standards to uphold accountability.'}
-                </p>
-              </section>
             </div>
           )}
         </div>
@@ -417,8 +326,8 @@ export const PoliciesModal: React.FC<PoliciesModalProps> = ({
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>
               {lang === 'ht'
-                ? 'Dènye mizajou : Septanm 2026 • Valid pou tout vèsyon OmniChurch'
-                : 'Last updated: September 2026 • Effective for all OmniChurch releases'}
+                ? 'Valid pou tout vèsyon OmniChurch Pro'
+                : 'Effective for all OmniChurch Pro releases'}
             </span>
           </div>
 

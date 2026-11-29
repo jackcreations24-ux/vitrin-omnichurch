@@ -198,6 +198,7 @@ export interface DeveloperEngineSponsor {
 }
 
 export interface DeveloperEngineConfig {
+  legal?: DeveloperEngineLegalConfig;
   legalConfig: DeveloperEngineLegalConfig;
   appUpdate: DeveloperEngineAppUpdate;
   appUpdates?: DeveloperEngineAppUpdate;

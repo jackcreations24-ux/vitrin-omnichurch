@@ -328,6 +328,12 @@ export async function saveDeveloperEngine(
     payload.appUpdates = syncedRelease;
   }
 
+  if (partialConfig.legalConfig || partialConfig.legal) {
+    const syncedLegal = partialConfig.legalConfig || partialConfig.legal;
+    payload.legalConfig = syncedLegal;
+    payload.legal = syncedLegal;
+  }
+
   try {
     await setDoc(engineDocRef, payload, { merge: true });
     const cached = mergeDeveloperEngineConfig({
@@ -376,11 +382,14 @@ export async function pushAndVerifyDeveloperEngine(
     ...(fullConfig.appUpdate || DEFAULT_DEVELOPER_ENGINE_CONFIG.appUpdate),
   };
 
+  const syncedLegal = {
+    ...fullConfig.legalConfig,
+    lastLegalUpdatedAt: fullConfig.legalConfig.lastLegalUpdatedAt || nowIso,
+  };
+
   const payload: DeveloperEngineConfig = {
-    legalConfig: {
-      ...fullConfig.legalConfig,
-      lastLegalUpdatedAt: fullConfig.legalConfig.lastLegalUpdatedAt || nowIso,
-    },
+    legal: syncedLegal,
+    legalConfig: syncedLegal,
     appUpdate: syncedRelease,
     appUpdates: syncedRelease,
     donations: fullConfig.donations,

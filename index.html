@@ -74,6 +74,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-[#020711] text-[#f6fbff] font-sans antialiased selection:bg-[#087cff] selection:text-white overflow-x-hidden">
+    <script>
+      (function() {
+        try {
+          var p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+          var s = new URLSearchParams(window.location.search);
+          var page = (s.get('page') || s.get('sec') || '').toLowerCase();
+          var h = window.location.hash.toLowerCase();
+          var isLegal =
+            p === '/privacy-policy' || p === '/policy-privacy' || p === '/privacy' ||
+            p === '/terms-of-service' || p === '/terms' || p === '/tos' ||
+            page === 'privacy' || page === 'privacy-policy' ||
+            page === 'terms' || page === 'terms-of-service' ||
+            h === '#privacy-policy' || h === '#privacy' ||
+            h === '#terms-of-service' || h === '#terms';
+          if (isLegal) {
+            document.documentElement.style.backgroundColor = '#ffffff';
+            document.documentElement.style.color = '#000000';
+            document.body.className = 'bg-white text-black font-sans antialiased';
+            document.body.style.backgroundColor = '#ffffff';
+            document.body.style.color = '#000000';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

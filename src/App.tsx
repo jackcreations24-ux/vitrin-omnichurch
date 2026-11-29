@@ -98,6 +98,7 @@ function resolveLegalRouteFromLocation(): LegalDocType | null {
     cleanPath === '/privacy' ||
     pageParam === 'privacy' ||
     pageParam === 'privacy-policy' ||
+    hash === '#privacy-policy' ||
     hash === '#privacy'
   ) {
     return 'privacy';
@@ -109,31 +110,10 @@ function resolveLegalRouteFromLocation(): LegalDocType | null {
     cleanPath === '/tos' ||
     pageParam === 'terms' ||
     pageParam === 'terms-of-service' ||
+    hash === '#terms-of-service' ||
     hash === '#terms'
   ) {
     return 'terms';
-  }
-
-  if (
-    cleanPath === '/cookies-policy' ||
-    cleanPath === '/cookies' ||
-    pageParam === 'cookies' ||
-    pageParam === 'cookies-policy' ||
-    hash === '#cookies'
-  ) {
-    return 'cookies';
-  }
-
-  if (
-    cleanPath === '/transparency' ||
-    cleanPath === '/security-policy' ||
-    cleanPath === '/security' ||
-    pageParam === 'transparency' ||
-    pageParam === 'security' ||
-    hash === '#security' ||
-    hash === '#transparency'
-  ) {
-    return 'security';
   }
 
   return null;
@@ -171,24 +151,30 @@ export default function App() {
   const navigateToLegalRoute = useCallback((docType: LegalDocType) => {
     legalLockedRef.current = true;
     setActiveLegalRoute(docType);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.backgroundColor = '#ffffff';
+      document.documentElement.style.color = '#000000';
+      document.body.style.backgroundColor = '#ffffff';
+      document.body.style.color = '#000000';
+      document.body.className = 'bg-white text-black font-sans antialiased';
+    }
     if (typeof window !== 'undefined') {
       const targetUrl =
-        docType === 'privacy'
-          ? '/privacy-policy'
-          : docType === 'terms'
-          ? '/terms-of-service'
-          : docType === 'cookies'
-          ? '/cookies-policy'
-          : '/transparency';
+        docType === 'privacy' ? '/privacy-policy' : '/terms-of-service';
       if (window.location.pathname !== targetUrl) {
         window.history.replaceState({ legalGuard: true }, '', targetUrl);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
 
   const handleOpenPolicies = useCallback((tab: PolicyTab = 'privacy') => {
-    navigateToLegalRoute(tab);
+    if (tab === 'privacy' || tab === 'terms') {
+      navigateToLegalRoute(tab);
+      return;
+    }
+    setPoliciesTab(tab);
+    setPoliciesModalOpen(true);
   }, [navigateToLegalRoute]);
 
   // Dynamic synchronized version across all supported languages
@@ -384,9 +370,16 @@ export default function App() {
 
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
+      const search = window.location.search.toLowerCase();
 
       if (hash === '#sitemap' || path.includes('sitemap')) {
         setSitemapModalOpen(true);
+      } else if (hash === '#cookies' || search.includes('sec=cookies')) {
+        setPoliciesTab('cookies');
+        setPoliciesModalOpen(true);
+      } else if (hash === '#security' || hash === '#transparency' || search.includes('sec=transparency')) {
+        setPoliciesTab('security');
+        setPoliciesModalOpen(true);
       }
     };
 
@@ -572,16 +565,19 @@ export default function App() {
     </div>
   ) : null;
 
+  if (activeLegalRoute) {
+    return (
+      <LegalDocumentPage
+        docType={activeLegalRoute}
+        legalConfig={developerEngine.legalConfig}
+        onNavigateDoc={(docType) => navigateToLegalRoute(docType)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#020711] text-[#f6fbff] relative selection:bg-[#087cff] selection:text-white">
-      {activeLegalRoute ? (
-        <LegalDocumentPage
-          docType={activeLegalRoute}
-          legalConfig={developerEngine.legalConfig}
-          onNavigateDoc={(docType) => navigateToLegalRoute(docType)}
-        />
-      ) : (
-        <>
+      <>
           {maintenanceBanner}
 
           {/* Sleek Interface Ambient Glows */}
@@ -766,7 +762,6 @@ export default function App() {
           {/* Floating Scroll to Top Navigation Button */}
           <ScrollToTopButton />
         </>
-      )}
     </div>
   );
 }
