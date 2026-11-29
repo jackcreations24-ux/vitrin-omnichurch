@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { AlertTriangle, Wrench } from 'lucide-react';
 import { LighthouseBeam } from './components/LighthouseBeam';
 import { Navbar } from './components/Navbar';
@@ -114,6 +114,28 @@ function resolveLegalRouteFromLocation(): LegalDocType | null {
     return 'terms';
   }
 
+  if (
+    cleanPath === '/cookies-policy' ||
+    cleanPath === '/cookies' ||
+    pageParam === 'cookies' ||
+    pageParam === 'cookies-policy' ||
+    hash === '#cookies'
+  ) {
+    return 'cookies';
+  }
+
+  if (
+    cleanPath === '/transparency' ||
+    cleanPath === '/security-policy' ||
+    cleanPath === '/security' ||
+    pageParam === 'transparency' ||
+    pageParam === 'security' ||
+    hash === '#security' ||
+    hash === '#transparency'
+  ) {
+    return 'security';
+  }
+
   return null;
 }
 
@@ -144,7 +166,10 @@ export default function App() {
     name: string;
   } | null>(null);
 
-  const navigateToLegalRoute = useCallback((docType: LegalDocType | null) => {
+  const legalLockedRef = useRef<boolean>(resolveLegalRouteFromLocation() !== null);
+
+  const navigateToLegalRoute = useCallback((docType: LegalDocType) => {
+    legalLockedRef.current = true;
     setActiveLegalRoute(docType);
     if (typeof window !== 'undefined') {
       const targetUrl =
@@ -152,21 +177,18 @@ export default function App() {
           ? '/privacy-policy'
           : docType === 'terms'
           ? '/terms-of-service'
-          : '/';
+          : docType === 'cookies'
+          ? '/cookies-policy'
+          : '/transparency';
       if (window.location.pathname !== targetUrl) {
-        window.history.pushState({}, '', targetUrl);
+        window.history.replaceState({ legalGuard: true }, '', targetUrl);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
   const handleOpenPolicies = useCallback((tab: PolicyTab = 'privacy') => {
-    if (tab === 'privacy' || tab === 'terms') {
-      navigateToLegalRoute(tab);
-      return;
-    }
-    setPoliciesTab(tab);
-    setPoliciesModalOpen(true);
+    navigateToLegalRoute(tab);
   }, [navigateToLegalRoute]);
 
   // Dynamic synchronized version across all supported languages
@@ -349,20 +371,22 @@ export default function App() {
 
     const syncLocationState = () => {
       const legalRoute = resolveLegalRouteFromLocation();
-      setActiveLegalRoute(legalRoute);
+      if (legalRoute) {
+        legalLockedRef.current = true;
+        setActiveLegalRoute(legalRoute);
+        return;
+      }
+
+      // Security lock: once inside a legal page, never navigate back to the main app on popstate.
+      if (legalLockedRef.current) {
+        return;
+      }
 
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
-      const search = window.location.search.toLowerCase();
 
       if (hash === '#sitemap' || path.includes('sitemap')) {
         setSitemapModalOpen(true);
-      } else if (hash === '#cookies' || search.includes('sec=cookies')) {
-        setPoliciesTab('cookies');
-        setPoliciesModalOpen(true);
-      } else if (hash === '#security' || hash === '#transparency' || search.includes('sec=transparency')) {
-        setPoliciesTab('security');
-        setPoliciesModalOpen(true);
       }
     };
 
@@ -412,13 +436,14 @@ export default function App() {
   // 3. Continuous 10-second hold on the Live green indicator pill
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (legalLockedRef.current) return;
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
         e.preventDefault();
         setDevModalOpen((prev) => !prev);
       }
     };
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !legalLockedRef.current) {
       const hash = window.location.hash.toLowerCase();
       if (hash === '#dev' || hash === '#admin') {
         setDevModalOpen(true);
@@ -549,17 +574,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#020711] text-[#f6fbff] relative selection:bg-[#087cff] selection:text-white">
-      {maintenanceBanner}
-
       {activeLegalRoute ? (
         <LegalDocumentPage
           docType={activeLegalRoute}
           legalConfig={developerEngine.legalConfig}
-          onNavigateHome={() => navigateToLegalRoute(null)}
           onNavigateDoc={(docType) => navigateToLegalRoute(docType)}
         />
       ) : (
         <>
+          {maintenanceBanner}
+
           {/* Sleek Interface Ambient Glows */}
           <div className="glow glow-1"></div>
           <div className="glow glow-2"></div>
@@ -653,96 +677,96 @@ export default function App() {
             onNavigateLegalRoute={navigateToLegalRoute}
             onOpenDonations={() => setDonationsModalOpen(true)}
           />
+
+          {/* Developer Dashboard Modal (Unified Cloud Engine + Legacy Controls) */}
+          <DevDashboardModal
+            isOpen={devModalOpen}
+            onClose={() => setDevModalOpen(false)}
+            links={links}
+            onSaveLinks={handleSaveLinks}
+            analytics={analytics}
+            onSimulateEvent={handleSimulateEvent}
+            onClearAnalytics={handleClearAnalytics}
+            adsense={adsense}
+            onSaveAdSense={handleSaveAdSense}
+            siteTexts={siteTexts}
+            onSaveSiteTexts={handleSaveSiteTexts}
+            seo={seo}
+            onSaveSEO={handleSaveSEO}
+            developerEngine={developerEngine}
+            onDeveloperEngineChange={setDeveloperEngine}
+            onNavigateLegalRoute={navigateToLegalRoute}
+          />
+
+          {/* Multilingual Donations Modal */}
+          <DonationsModal
+            isOpen={donationsModalOpen}
+            onClose={() => setDonationsModalOpen(false)}
+            donations={developerEngine.donations}
+          />
+
+          {/* Fast Download Modal */}
+          <DownloadModal
+            isOpen={downloadModalOpen}
+            onClose={() => setDownloadModalOpen(false)}
+            platform={downloadPlatform}
+            links={links}
+            onTrackDownload={handleTrackDownload}
+            versionBadge={currentVersionBadge}
+          />
+
+          {/* Smart PC Installation Guide Modal */}
+          <PcInstallGuideModal
+            isOpen={pcGuideModalOpen}
+            onClose={() => setPcGuideModalOpen(false)}
+            detectedArch={detectedArch}
+            links={links}
+            onDownload={handleTrackDownload}
+          />
+
+          {/* Ultra Pro iOS PWA Installation Guide Modal with simulated screenshots */}
+          <IosInstallGuideModal
+            isOpen={iosGuideModalOpen}
+            onClose={() => setIosGuideModalOpen(false)}
+          />
+
+          {/* Dynamic SEO & Sitemap Modal */}
+          <SitemapModal
+            isOpen={sitemapModalOpen}
+            onClose={() => setSitemapModalOpen(false)}
+          />
+
+          {/* Official Site Policies & Google AdSense Transparency Modal */}
+          <PoliciesModal
+            isOpen={policiesModalOpen}
+            onClose={() => setPoliciesModalOpen(false)}
+            initialTab={policiesTab}
+            legalConfig={developerEngine.legalConfig}
+            onNavigateLegalPage={(docType) => {
+              setPoliciesModalOpen(false);
+              navigateToLegalRoute(docType);
+            }}
+          />
+
+          {/* Google & Cookie Transparency Consent Banner */}
+          <CookieConsentBanner
+            onOpenPolicies={handleOpenPolicies}
+          />
+
+          {/* Real-time Download Confirmation Toast */}
+          {downloadToast && (
+            <DownloadToast
+              isOpen={downloadToast.open}
+              onClose={() => setDownloadToast(null)}
+              platform={downloadToast.platform}
+              fileName={downloadToast.name}
+            />
+          )}
+
+          {/* Floating Scroll to Top Navigation Button */}
+          <ScrollToTopButton />
         </>
       )}
-
-      {/* Developer Dashboard Modal (Unified Cloud Engine + Legacy Controls) */}
-      <DevDashboardModal
-        isOpen={devModalOpen}
-        onClose={() => setDevModalOpen(false)}
-        links={links}
-        onSaveLinks={handleSaveLinks}
-        analytics={analytics}
-        onSimulateEvent={handleSimulateEvent}
-        onClearAnalytics={handleClearAnalytics}
-        adsense={adsense}
-        onSaveAdSense={handleSaveAdSense}
-        siteTexts={siteTexts}
-        onSaveSiteTexts={handleSaveSiteTexts}
-        seo={seo}
-        onSaveSEO={handleSaveSEO}
-        developerEngine={developerEngine}
-        onDeveloperEngineChange={setDeveloperEngine}
-        onNavigateLegalRoute={navigateToLegalRoute}
-      />
-
-      {/* Multilingual Donations Modal */}
-      <DonationsModal
-        isOpen={donationsModalOpen}
-        onClose={() => setDonationsModalOpen(false)}
-        donations={developerEngine.donations}
-      />
-
-      {/* Fast Download Modal */}
-      <DownloadModal
-        isOpen={downloadModalOpen}
-        onClose={() => setDownloadModalOpen(false)}
-        platform={downloadPlatform}
-        links={links}
-        onTrackDownload={handleTrackDownload}
-        versionBadge={currentVersionBadge}
-      />
-
-      {/* Smart PC Installation Guide Modal */}
-      <PcInstallGuideModal
-        isOpen={pcGuideModalOpen}
-        onClose={() => setPcGuideModalOpen(false)}
-        detectedArch={detectedArch}
-        links={links}
-        onDownload={handleTrackDownload}
-      />
-
-      {/* Ultra Pro iOS PWA Installation Guide Modal with simulated screenshots */}
-      <IosInstallGuideModal
-        isOpen={iosGuideModalOpen}
-        onClose={() => setIosGuideModalOpen(false)}
-      />
-
-      {/* Dynamic SEO & Sitemap Modal */}
-      <SitemapModal
-        isOpen={sitemapModalOpen}
-        onClose={() => setSitemapModalOpen(false)}
-      />
-
-      {/* Official Site Policies & Google AdSense Transparency Modal */}
-      <PoliciesModal
-        isOpen={policiesModalOpen}
-        onClose={() => setPoliciesModalOpen(false)}
-        initialTab={policiesTab}
-        legalConfig={developerEngine.legalConfig}
-        onNavigateLegalPage={(docType) => {
-          setPoliciesModalOpen(false);
-          navigateToLegalRoute(docType);
-        }}
-      />
-
-      {/* Google & Cookie Transparency Consent Banner */}
-      <CookieConsentBanner
-        onOpenPolicies={handleOpenPolicies}
-      />
-
-      {/* Real-time Download Confirmation Toast */}
-      {downloadToast && (
-        <DownloadToast
-          isOpen={downloadToast.open}
-          onClose={() => setDownloadToast(null)}
-          platform={downloadToast.platform}
-          fileName={downloadToast.name}
-        />
-      )}
-
-      {/* Floating Scroll to Top Navigation Button */}
-      {!activeLegalRoute && <ScrollToTopButton />}
     </div>
   );
 }

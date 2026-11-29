@@ -267,22 +267,24 @@ export const DeveloperEngineTabs: React.FC<DeveloperEngineTabsProps> = ({
                 </h4>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onPreviewLegalRoute('privacy')}
+                <a
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="px-2.5 py-1 rounded-lg bg-blue-950/70 hover:bg-blue-900 border border-blue-500/40 text-[11px] font-bold text-[#35c9ff] flex items-center gap-1 cursor-pointer"
                 >
                   <span>Apèsi /privacy-policy</span>
                   <ExternalLink className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onPreviewLegalRoute('terms')}
+                </a>
+                <a
+                  href="/terms-of-service"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="px-2.5 py-1 rounded-lg bg-blue-950/70 hover:bg-blue-900 border border-blue-500/40 text-[11px] font-bold text-[#35c9ff] flex items-center gap-1 cursor-pointer"
                 >
                   <span>Apèsi /terms-of-service</span>
                   <ExternalLink className="w-3 h-3" />
-                </button>
+                </a>
               </div>
             </div>
 

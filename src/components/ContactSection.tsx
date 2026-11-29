@@ -264,24 +264,38 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             </a>
             <span className="text-white/20 select-none">•</span>
 
-            <button
-              type="button"
-              onClick={() => onOpenPolicies?.('cookies')}
+            <a
+              href="/cookies-policy"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigateLegalRoute) {
+                  onNavigateLegalRoute('cookies');
+                } else {
+                  onOpenPolicies?.('cookies');
+                }
+              }}
               className="text-blue-200/70 hover:text-amber-400 transition cursor-pointer flex items-center gap-1"
             >
               <Cookie className="w-3.5 h-3.5 text-amber-400" />
               <span>{lang === 'ht' ? 'Bonbon (Cookies)' : 'Cookies & Ads'}</span>
-            </button>
+            </a>
             <span className="text-white/20 select-none">•</span>
 
-            <button
-              type="button"
-              onClick={() => onOpenPolicies?.('security')}
+            <a
+              href="/transparency"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigateLegalRoute) {
+                  onNavigateLegalRoute('security');
+                } else {
+                  onOpenPolicies?.('security');
+                }
+              }}
               className="text-blue-200/70 hover:text-emerald-400 transition cursor-pointer flex items-center gap-1"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               <span>{lang === 'ht' ? 'Transparans Done' : 'Transparency'}</span>
-            </button>
+            </a>
           </div>
         </div>
 
