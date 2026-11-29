@@ -79,7 +79,7 @@
         try {
           var p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
           var s = new URLSearchParams(window.location.search);
-          var page = (s.get('page') || s.get('sec') || '').toLowerCase();
+          var page = (s.get('legal') || s.get('page') || s.get('sec') || '').toLowerCase();
           var h = window.location.hash.toLowerCase();
           var isLegal =
             p === '/privacy-policy' || p === '/policy-privacy' || p === '/privacy' ||

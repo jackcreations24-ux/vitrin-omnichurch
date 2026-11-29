@@ -89,7 +89,7 @@ function resolveLegalRouteFromLocation(): LegalDocType | null {
 
   const cleanPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(window.location.search);
-  const pageParam = (params.get('page') || params.get('sec') || '').toLowerCase();
+  const pageParam = (params.get('legal') || params.get('page') || params.get('sec') || '').toLowerCase();
   const hash = window.location.hash.toLowerCase();
 
   if (

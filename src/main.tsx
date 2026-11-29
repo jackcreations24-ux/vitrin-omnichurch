@@ -31,7 +31,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   try {
     const cleanPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
     const params = new URLSearchParams(window.location.search);
-    const page = (params.get('page') || params.get('sec') || '').toLowerCase();
+    const page = (params.get('legal') || params.get('page') || params.get('sec') || '').toLowerCase();
     const hash = window.location.hash.toLowerCase();
     const isLegalRoute =
       cleanPath === '/privacy-policy' ||
