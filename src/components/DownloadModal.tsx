@@ -37,7 +37,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     setDownloadStarted(name);
     setTimeout(() => {
       setDownloadStarted(null);
-      const targetUrl = url && url !== '#' ? url : 'https://github.com/jackcreations24-ux/vitrin-omnichurch/releases/latest';
+      const targetUrl = url && url !== '#' ? url : 'https://github.com/jackcreations24-ux/omnichurch-app/releases/latest';
       try {
         const a = document.createElement('a');
         a.href = targetUrl;

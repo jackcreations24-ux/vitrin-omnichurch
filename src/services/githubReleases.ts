@@ -25,7 +25,7 @@ export interface SyncedReleaseData {
   htmlUrl: string;
 }
 
-export const OFFICIAL_GITHUB_REPO = 'jackcreations24-ux/vitrin-omnichurch';
+export const OFFICIAL_GITHUB_REPO = 'jackcreations24-ux/omnichurch-app';
 
 /**
  * Fetch the latest GitHub release directly from GitHub API.

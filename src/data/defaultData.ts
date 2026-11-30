@@ -87,10 +87,10 @@ export const DEFAULT_ADSENSE: AdSenseConfig = {
 
 export const DEFAULT_LINKS: DownloadLinks = {
   android:
-    'https://github.com/jackcreations24-ux/vitrin-omnichurch/releases/download/v1.1.0/OmniChurch-v1.1.0-release.apk',
+    'https://github.com/jackcreations24-ux/omnichurch-app/releases/download/v1.1.0/OmniChurch-v1.1.0-release.apk',
   ios: '',
-  pc: 'https://github.com/jackcreations24-ux/vitrin-omnichurch/releases/download/v1.1.0/OmniChurch.Pro.v1.1.0.Setup.x64.exe',
-  pc32: 'https://github.com/jackcreations24-ux/vitrin-omnichurch/releases/download/v1.1.0/OmniChurch.Pro.v1.1.0.Setup.ia32.exe',
+  pc: 'https://github.com/jackcreations24-ux/omnichurch-app/releases/download/v1.1.0/OmniChurch.Pro.v1.1.0.Setup.x64.exe',
+  pc32: 'https://github.com/jackcreations24-ux/omnichurch-app/releases/download/v1.1.0/OmniChurch.Pro.v1.1.0.Setup.ia32.exe',
   mac: '',
   web: 'https://jackcreations24-ux.github.io/vitrin-omnichurch/',
 };

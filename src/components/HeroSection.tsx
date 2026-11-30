@@ -64,7 +64,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     setDownloadFeedback(name);
 
     // Trigger download reliably
-    const downloadTarget = url && url !== '#' ? url : 'https://github.com/jackcreations24-ux/vitrin-omnichurch/releases/latest';
+    const downloadTarget = url && url !== '#' ? url : 'https://github.com/jackcreations24-ux/omnichurch-app/releases/latest';
     try {
       const a = document.createElement('a');
       a.href = downloadTarget;
